@@ -27,6 +27,7 @@
 - 含真名与逐字引语的报告与会话统计（deep10 / deep50 / briefings / users 四份 md 与 users.csv）**不入库**，仅存本机 `out/profiles/`；
 - 原始消息表（`out/wx_messages.csv`，91.8 万行）与逐条引语证据切片同样**不入库**；
 - 入库文件（代码与 `briefings_timeline.csv`）不含手机号、身份证号、邮箱与消息原文；时间线仅保留会话名与统计值。
+- 代码不硬编码个人标识：微信数据库目录自动探测（`xwechat_files/*/db_storage`，环境变量 `WX_DB` 可覆盖），本人 wxid 从账号目录名推导（`WX_SELF_WXID` 可覆盖）。
 
 ## 第三方依赖与致谢
 

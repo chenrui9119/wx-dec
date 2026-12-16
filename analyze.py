@@ -9,8 +9,14 @@ import sqlcipher3, re, os, sys, json, csv, hashlib, time, glob
 from collections import Counter, defaultdict
 import zstandard as zs
 
-BASE = os.path.expanduser(
-    "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/chenrui929473_39ad/db_storage")
+# 微信数据库目录：自动探测（多账号时取最近使用的），可用环境变量 WX_DB 覆盖，
+# 不在库里硬编码个人微信号。
+_db_cands = glob.glob(os.path.expanduser(
+    "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/*/db_storage"))
+BASE = os.environ.get("WX_DB") or (max(_db_cands, key=os.path.getmtime) if _db_cands else "")
+if not BASE or not os.path.isdir(BASE):
+    sys.exit("未找到微信数据库目录（xwechat_files/*/db_storage），"
+             "可用环境变量 WX_DB 直接指定 db_storage 路径")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 os.makedirs(OUT, exist_ok=True)
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "analyze.log")
@@ -148,7 +154,10 @@ except Exception as e:
     log("session db error:", e)
 
 # ---------- per-message-db processing ----------
-SELF_WXIDS = {"chenrui929473"}
+# 本人 wxid 从账号目录名推导（目录名首个下划线前的部分），
+# 可用环境变量 WX_SELF_WXID 覆盖。
+_acct_dir = os.path.basename(os.path.dirname(BASE))
+SELF_WXIDS = {os.environ.get("WX_SELF_WXID") or _acct_dir.split("_")[0]}
 for u, n in contact_name.items():
     if "richar" in n.lower() or "🉐" in n:
         SELF_WXIDS.add(u)

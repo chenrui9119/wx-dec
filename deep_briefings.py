@@ -86,7 +86,14 @@ for r in csv.DictReader(open("out/wx_messages.csv", newline="", encoding="utf-8"
 
 # names
 import sqlcipher3 as sqlite3, hashlib
-ROOT = os.path.expanduser("~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/chenrui929473_39ad/db_storage")
+# 微信数据库目录自动探测（多账号时取最近使用的），可用环境变量 WX_DB 覆盖。
+import glob as _glob
+ROOT = os.environ.get("WX_DB") or max(_glob.glob(os.path.expanduser(
+    "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/*/db_storage")),
+    key=os.path.getmtime, default="")
+if not ROOT or not os.path.isdir(ROOT):
+    raise SystemExit("未找到微信数据库目录（xwechat_files/*/db_storage），"
+                     "可用环境变量 WX_DB 直接指定 db_storage 路径")
 MASTER = "c57d0baea46847a58051828cf4593d5df528da1d85b14d7caed9c0c39ef6787a"
 pairs = {}
 for line in open("probe.log"):

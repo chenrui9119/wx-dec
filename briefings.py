@@ -1,11 +1,17 @@
 # -*- coding: utf-8 -*-
 """每人一份聊天简报：节奏/主动方/回复时延/内容主题/走向/首尾原话。输出 briefings.md + briefings.csv"""
-import csv, re, collections, datetime as dt, os, hashlib
+import csv, re, collections, datetime as dt, os, hashlib, glob
 import sqlcipher3
 
 csv.field_size_limit(10 ** 9)
 OUT = "out/profiles"
-ROOT = os.path.expanduser("~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/chenrui929473_39ad/db_storage")
+# 微信数据库目录自动探测（多账号时取最近使用的），可用环境变量 WX_DB 覆盖。
+ROOT = os.environ.get("WX_DB") or max(glob.glob(os.path.expanduser(
+    "~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/*/db_storage")),
+    key=os.path.getmtime, default="")
+if not ROOT or not os.path.isdir(ROOT):
+    raise SystemExit("未找到微信数据库目录（xwechat_files/*/db_storage），"
+                     "可用环境变量 WX_DB 直接指定 db_storage 路径")
 MASTER = "c57d0baea46847a58051828cf4593d5df528da1d85b14d7caed9c0c39ef6787a"
 
 def open_db(p):
